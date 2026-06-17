@@ -3,7 +3,7 @@
 import { Mail, Lock, ArrowLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { HandLogo } from "../hand-logo"
-import { useApp } from "../app-context"
+import { useApp, useT } from "../app-context"
 
 function GoogleIcon() {
   return (
@@ -29,7 +29,8 @@ function GoogleIcon() {
 }
 
 export function LoginScreen() {
-  const { navigate } = useApp()
+  const { navigate, lang } = useApp()
+  const t = useT()
 
   return (
     <div className="flex h-full flex-col bg-background px-6 pb-8 pt-6">
@@ -37,19 +38,17 @@ export function LoginScreen() {
         type="button"
         onClick={() => navigate("onboarding")}
         className="flex size-9 items-center justify-center rounded-full bg-secondary text-foreground"
-        aria-label="رجوع"
+        aria-label={t.common.back}
       >
-        <ArrowLeft className="size-5 -scale-x-100" />
+        <ArrowLeft className={lang === "ar" ? "size-5 -scale-x-100" : "size-5"} />
       </button>
 
       <div className="mt-6 flex flex-col items-center text-center">
         <div className="flex size-16 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
           <HandLogo className="size-9 text-primary-foreground" />
         </div>
-        <h1 className="mt-4 text-2xl font-bold text-foreground">مرحبًا بك مجددًا</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          سجّل الدخول لتبدأ التواصل بلا حدود
-        </p>
+        <h1 className="mt-4 text-2xl font-bold text-foreground">{t.login.welcome}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{t.login.subtitle}</p>
       </div>
 
       <form
@@ -61,7 +60,7 @@ export function LoginScreen() {
       >
         <div>
           <label className="mb-1.5 block text-sm font-medium text-foreground">
-            البريد الإلكتروني
+            {t.login.email}
           </label>
           <div className="flex items-center gap-3 rounded-xl border border-input bg-card px-4 focus-within:border-primary">
             <Mail className="size-5 shrink-0 text-muted-foreground" />
@@ -70,14 +69,14 @@ export function LoginScreen() {
               dir="ltr"
               defaultValue="salwa@example.com"
               placeholder="name@email.com"
-              className="h-12 flex-1 bg-transparent text-right text-base outline-none placeholder:text-muted-foreground"
+              className="h-12 flex-1 bg-transparent text-start text-base outline-none placeholder:text-muted-foreground"
             />
           </div>
         </div>
 
         <div>
           <label className="mb-1.5 block text-sm font-medium text-foreground">
-            كلمة المرور
+            {t.login.password}
           </label>
           <div className="flex items-center gap-3 rounded-xl border border-input bg-card px-4 focus-within:border-primary">
             <Lock className="size-5 shrink-0 text-muted-foreground" />
@@ -85,19 +84,19 @@ export function LoginScreen() {
               type="password"
               dir="ltr"
               defaultValue="123456"
-              className="h-12 flex-1 bg-transparent text-right text-base outline-none"
+              className="h-12 flex-1 bg-transparent text-start text-base outline-none"
             />
           </div>
         </div>
 
         <Button type="submit" size="lg" className="mt-2 h-12 w-full rounded-xl text-base">
-          تسجيل الدخول
+          {t.login.signIn}
         </Button>
       </form>
 
       <div className="my-6 flex items-center gap-3">
         <span className="h-px flex-1 bg-border" />
-        <span className="text-xs text-muted-foreground">أو</span>
+        <span className="text-xs text-muted-foreground">{t.login.or}</span>
         <span className="h-px flex-1 bg-border" />
       </div>
 
@@ -108,7 +107,7 @@ export function LoginScreen() {
         onClick={() => navigate("home")}
       >
         <GoogleIcon />
-        المتابعة عبر Google
+        {t.login.google}
       </Button>
 
       <Button
@@ -117,7 +116,7 @@ export function LoginScreen() {
         className="mt-3 h-12 w-full rounded-xl text-base text-primary"
         onClick={() => navigate("home")}
       >
-        الدخول كزائر
+        {t.login.guest}
       </Button>
     </div>
   )

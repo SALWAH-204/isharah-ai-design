@@ -4,28 +4,18 @@ import { useState } from "react"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { useApp } from "../app-context"
+import { useApp, useT } from "../app-context"
 
-const slides = [
-  {
-    title: "حوّل النص إلى لغة إشارة",
-    desc: "اكتب أي جملة وشاهدها بلغة الإشارة بطريقة واضحة.",
-    img: "/onboarding-text-to-sign.png",
-  },
-  {
-    title: "ترجم الإشارة إلى نص",
-    desc: "افتح الكاميرا ودع الذكاء الاصطناعي يتعرف على الإشارة.",
-    img: "/onboarding-sign-to-text.png",
-  },
-  {
-    title: "تعلّم الإشارات بسهولة",
-    desc: "دروس قصيرة، اختبارات، ونقاط تحفيزية.",
-    img: "/onboarding-learn.png",
-  },
+const images = [
+  "/onboarding-text-to-sign.png",
+  "/onboarding-sign-to-text.png",
+  "/onboarding-learn.png",
 ]
 
 export function OnboardingScreen() {
   const { navigate } = useApp()
+  const t = useT()
+  const slides = t.onboarding.slides
   const [index, setIndex] = useState(0)
   const isLast = index === slides.length - 1
   const slide = slides[index]
@@ -38,14 +28,14 @@ export function OnboardingScreen() {
           onClick={() => navigate("login")}
           className="text-sm font-medium text-muted-foreground"
         >
-          تخطي
+          {t.common.skip}
         </button>
       </div>
 
       <div className="flex flex-1 flex-col items-center justify-center">
         <div className="relative mb-8 flex aspect-square w-full max-w-[280px] items-center justify-center overflow-hidden rounded-[2rem] bg-secondary">
           <Image
-            src={slide.img || "/placeholder.svg"}
+            src={images[index] || "/placeholder.svg"}
             alt={slide.title}
             fill
             className="object-cover"
@@ -78,7 +68,7 @@ export function OnboardingScreen() {
           className="h-12 w-full rounded-xl text-base"
           onClick={() => (isLast ? navigate("login") : setIndex((i) => i + 1))}
         >
-          {isLast ? "ابدأ الآن" : "التالي"}
+          {isLast ? t.onboarding.start : t.common.next}
         </Button>
         {!isLast && (
           <Button
@@ -87,7 +77,7 @@ export function OnboardingScreen() {
             className="h-11 w-full rounded-xl text-base text-muted-foreground"
             onClick={() => navigate("login")}
           >
-            تخطي
+            {t.common.skip}
           </Button>
         )}
       </div>

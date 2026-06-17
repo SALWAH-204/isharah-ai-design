@@ -2,13 +2,13 @@
 
 import { Home, Languages, GraduationCap, User } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { useApp, type Tab, type ScreenId } from "./app-context"
+import { useApp, useT, type Tab, type ScreenId } from "./app-context"
 
-const items: { tab: Tab; label: string; icon: typeof Home; screen: ScreenId }[] = [
-  { tab: "home", label: "الرئيسية", icon: Home, screen: "home" },
-  { tab: "translate", label: "الترجمة", icon: Languages, screen: "text-to-sign" },
-  { tab: "learn", label: "التعلم", icon: GraduationCap, screen: "learn" },
-  { tab: "profile", label: "الحساب", icon: User, screen: "profile" },
+const items: { tab: Tab; icon: typeof Home; screen: ScreenId }[] = [
+  { tab: "home", icon: Home, screen: "home" },
+  { tab: "translate", icon: Languages, screen: "text-to-sign" },
+  { tab: "learn", icon: GraduationCap, screen: "learn" },
+  { tab: "profile", icon: User, screen: "profile" },
 ]
 
 const tabForScreen: Record<string, Tab> = {
@@ -24,12 +24,14 @@ const tabForScreen: Record<string, Tab> = {
 
 export function BottomNav() {
   const { screen, navigate } = useApp()
+  const t = useT()
   const active = tabForScreen[screen]
 
   return (
     <nav className="absolute inset-x-0 bottom-0 z-20 border-t border-border bg-card/95 backdrop-blur-md">
       <ul className="flex items-stretch justify-around px-2 pb-6 pt-2">
-        {items.map(({ tab, label, icon: Icon, screen: target }) => {
+        {items.map(({ tab, icon: Icon, screen: target }) => {
+          const label = t.nav[tab]
           const isActive = active === tab
           return (
             <li key={tab} className="flex-1">

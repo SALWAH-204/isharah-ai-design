@@ -6,55 +6,54 @@ import {
   GraduationCap,
   Bell,
   ChevronLeft,
+  ChevronRight,
   Clock,
   Sparkles,
   Siren,
 } from "lucide-react"
 import { BottomNav } from "../bottom-nav"
-import { useApp, type ScreenId } from "../app-context"
-
-const actions: {
-  title: string
-  desc: string
-  icon: typeof Type
-  screen: ScreenId
-  tint: string
-  iconBg: string
-}[] = [
-  {
-    title: "نص إلى إشارة",
-    desc: "اكتب وشاهد الإشارة",
-    icon: Type,
-    screen: "text-to-sign",
-    tint: "bg-primary text-primary-foreground",
-    iconBg: "bg-white/20",
-  },
-  {
-    title: "إشارة إلى نص",
-    desc: "استخدم الكاميرا",
-    icon: Camera,
-    screen: "sign-to-text",
-    tint: "bg-teal text-teal-foreground",
-    iconBg: "bg-white/20",
-  },
-  {
-    title: "تعلّم الإشارات",
-    desc: "دروس واختبارات",
-    icon: GraduationCap,
-    screen: "learn",
-    tint: "bg-card text-foreground border border-border",
-    iconBg: "bg-primary/10 text-primary",
-  },
-]
-
-const recent = [
-  { text: "شكرًا لك", time: "قبل ٥ دقائق" },
-  { text: "كيف حالك؟", time: "اليوم ١٠:٣٠" },
-  { text: "أين المستشفى؟", time: "أمس" },
-]
+import { useApp, useT, type ScreenId } from "../app-context"
 
 export function HomeScreen() {
-  const { navigate } = useApp()
+  const { navigate, lang } = useApp()
+  const t = useT()
+  const Chevron = lang === "ar" ? ChevronLeft : ChevronRight
+
+  const actions: {
+    title: string
+    desc: string
+    icon: typeof Type
+    screen: ScreenId
+    tint: string
+    iconBg: string
+  }[] = [
+    {
+      title: t.home.textToSign,
+      desc: t.home.textToSignDesc,
+      icon: Type,
+      screen: "text-to-sign",
+      tint: "bg-primary text-primary-foreground",
+      iconBg: "bg-white/20",
+    },
+    {
+      title: t.home.signToText,
+      desc: t.home.signToTextDesc,
+      icon: Camera,
+      screen: "sign-to-text",
+      tint: "bg-teal text-teal-foreground",
+      iconBg: "bg-white/20",
+    },
+    {
+      title: t.home.learn,
+      desc: t.home.learnDesc,
+      icon: GraduationCap,
+      screen: "learn",
+      tint: "bg-card text-foreground border border-border",
+      iconBg: "bg-primary/10 text-primary",
+    },
+  ]
+
+  const recent = t.home.recent
 
   return (
     <div className="flex h-full flex-col bg-background">
@@ -62,13 +61,13 @@ export function HomeScreen() {
         {/* Greeting */}
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-sm text-muted-foreground">مرحبًا،</p>
-            <h1 className="text-2xl font-bold text-foreground">سلوى</h1>
+            <p className="text-sm text-muted-foreground">{t.home.greeting}</p>
+            <h1 className="text-2xl font-bold text-foreground">{t.home.name}</h1>
           </div>
           <button
             type="button"
             className="relative flex size-10 items-center justify-center rounded-full bg-card shadow-sm ring-1 ring-border"
-            aria-label="الإشعارات"
+            aria-label={t.home.recentTitle}
           >
             <Bell className="size-5 text-foreground" />
             <span className="absolute right-2.5 top-2.5 size-2 rounded-full bg-destructive" />
@@ -82,15 +81,15 @@ export function HomeScreen() {
             <span>Isharah AI</span>
           </div>
           <h2 className="mt-2 text-balance text-xl font-bold leading-snug">
-            ماذا تريدين أن تفعلي اليوم؟
+            {t.home.heroTitle}
           </h2>
           <button
             type="button"
             onClick={() => navigate("text-to-sign")}
             className="mt-4 flex items-center gap-1 rounded-full bg-white/15 px-4 py-2 text-sm font-medium"
           >
-            ابدئي ترجمة سريعة
-            <ChevronLeft className="size-4" />
+            {t.home.quickTranslate}
+            <Chevron className="size-4" />
           </button>
         </div>
 
@@ -99,7 +98,7 @@ export function HomeScreen() {
           <button
             type="button"
             onClick={() => navigate(actions[0].screen)}
-            className={`col-span-2 flex items-center gap-4 rounded-2xl p-4 text-right ${actions[0].tint}`}
+            className={`col-span-2 flex items-center gap-4 rounded-2xl p-4 text-start ${actions[0].tint}`}
           >
             <span className={`flex size-12 items-center justify-center rounded-xl ${actions[0].iconBg}`}>
               <Type className="size-6" />
@@ -117,7 +116,7 @@ export function HomeScreen() {
                 key={a.title}
                 type="button"
                 onClick={() => navigate(a.screen)}
-                className={`flex flex-col gap-3 rounded-2xl p-4 text-right ${a.tint}`}
+                className={`flex flex-col gap-3 rounded-2xl p-4 text-start ${a.tint}`}
               >
                 <span className={`flex size-12 items-center justify-center rounded-xl ${a.iconBg}`}>
                   <Icon className="size-6" />
@@ -135,28 +134,28 @@ export function HomeScreen() {
         <button
           type="button"
           onClick={() => navigate("emergency")}
-          className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-destructive/30 bg-destructive/10 p-4 text-right"
+          className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-destructive/30 bg-destructive/10 p-4 text-start"
         >
           <span className="flex size-11 items-center justify-center rounded-xl bg-destructive text-white">
             <Siren className="size-5" />
           </span>
           <span className="flex-1">
-            <span className="block font-bold text-destructive">إشارات الطوارئ</span>
-            <span className="block text-sm text-destructive/80">وصول سريع عند الحاجة</span>
+            <span className="block font-bold text-destructive">{t.home.emergencyTitle}</span>
+            <span className="block text-sm text-destructive/80">{t.home.emergencyDesc}</span>
           </span>
-          <ChevronLeft className="size-5 text-destructive/70" />
+          <Chevron className="size-5 text-destructive/70" />
         </button>
 
         {/* Recent translations */}
         <section className="mt-7">
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-base font-bold text-foreground">آخر الترجمات</h3>
+            <h3 className="text-base font-bold text-foreground">{t.home.recentTitle}</h3>
             <button
               type="button"
               onClick={() => navigate("text-to-sign")}
               className="text-sm font-medium text-primary"
             >
-              عرض الكل
+              {t.home.viewAll}
             </button>
           </div>
           <ul className="flex flex-col gap-2">
@@ -179,16 +178,14 @@ export function HomeScreen() {
 
         {/* Sign of the day */}
         <section className="mt-7">
-          <h3 className="mb-3 text-base font-bold text-foreground">إشارة اليوم</h3>
+          <h3 className="mb-3 text-base font-bold text-foreground">{t.home.signOfDay}</h3>
           <div className="flex items-center gap-4 rounded-3xl bg-gradient-to-l from-teal/15 to-primary/10 p-4">
             <span className="flex size-16 items-center justify-center rounded-2xl bg-card text-3xl shadow-sm">
               <GraduationCap className="size-8 text-teal" />
             </span>
             <div className="flex-1">
-              <p className="text-lg font-bold text-foreground">سلام</p>
-              <p className="text-sm text-muted-foreground">
-                تعلّمي إشارة التحية الأكثر استخدامًا اليوم.
-              </p>
+              <p className="text-lg font-bold text-foreground">{t.home.signOfDayWord}</p>
+              <p className="text-sm text-muted-foreground">{t.home.signOfDayDesc}</p>
             </div>
           </div>
         </section>

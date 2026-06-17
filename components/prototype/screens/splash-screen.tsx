@@ -2,10 +2,11 @@
 
 import { useEffect } from "react"
 import { HandLogo } from "../hand-logo"
-import { useApp } from "../app-context"
+import { useApp, useT } from "../app-context"
 
 export function SplashScreen() {
   const { navigate } = useApp()
+  const t = useT()
 
   useEffect(() => {
     const t = setTimeout(() => navigate("onboarding"), 2400)
@@ -26,7 +27,7 @@ export function SplashScreen() {
           Isharah <span className="text-teal-foreground/90">AI</span>
         </h1>
         <p className="mt-3 text-balance text-base font-medium text-white/85">
-          تواصل بلغة يفهمها الجميع
+          {t.common.tagline}
         </p>
       </div>
 

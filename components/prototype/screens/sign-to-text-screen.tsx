@@ -14,12 +14,14 @@ import {
 import { Button } from "@/components/ui/button"
 import { ScreenHeader } from "../screen-header"
 import { BottomNav } from "../bottom-nav"
+import { useApp, useT } from "../app-context"
 
 type Phase = "idle" | "recording" | "analyzing" | "result"
 
-const DETECTED_TEXT = "شكرًا"
-
 export function SignToTextScreen() {
+  const { lang } = useApp()
+  const t = useT()
+  const detectedText = t.signToText.detected
   const [phase, setPhase] = useState<Phase>("idle")
   const [seconds, setSeconds] = useState(0)
   const [speaking, setSpeaking] = useState(false)
@@ -69,8 +71,8 @@ export function SignToTextScreen() {
   function speak() {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return
     window.speechSynthesis.cancel()
-    const utter = new SpeechSynthesisUtterance(DETECTED_TEXT)
-    utter.lang = "ar-SA"
+    const utter = new SpeechSynthesisUtterance(detectedText)
+    utter.lang = lang === "ar" ? "ar-SA" : "en-US"
     utter.rate = 0.9
     utter.onstart = () => setSpeaking(true)
     utter.onend = () => setSpeaking(false)
@@ -80,7 +82,7 @@ export function SignToTextScreen() {
 
   function copyText() {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText(DETECTED_TEXT).catch(() => {})
+      navigator.clipboard.writeText(detectedText).catch(() => {})
     }
     setCopied(true)
     setTimeout(() => setCopied(false), 1500)
@@ -91,7 +93,7 @@ export function SignToTextScreen() {
 
   return (
     <div className="flex h-full flex-col bg-background">
-      <ScreenHeader title="إشارة إلى نص" back="home" />
+      <ScreenHeader title={t.signToText.title} back="home" />
 
       <div className="no-scrollbar flex-1 overflow-y-auto px-5 pb-28">
         {/* Camera viewport */}
@@ -129,18 +131,18 @@ export function SignToTextScreen() {
           <div className="absolute inset-x-0 bottom-5 flex flex-col items-center gap-1 px-6 text-center">
             {phase === "idle" && (
               <p className="rounded-full bg-black/40 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm">
-                ضعي يديك داخل الإطار وابدئي بالإشارة
+                {t.signToText.idleHint}
               </p>
             )}
             {phase === "recording" && (
               <p className="rounded-full bg-black/40 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm">
-                صوّري نفسك وأنتِ تؤدّين الإشارة
+                {t.signToText.recordingHint}
               </p>
             )}
             {phase === "analyzing" && (
               <p className="flex items-center gap-2 rounded-full bg-teal/90 px-4 py-2 text-sm font-medium text-white">
                 <span className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-                جارٍ تحليل الإشارة...
+                {t.signToText.analyzingHint}
               </p>
             )}
           </div>
@@ -162,7 +164,7 @@ export function SignToTextScreen() {
             onClick={startRecording}
           >
             <Camera className="size-5" />
-            بدء التصوير
+            {t.signToText.startRecording}
           </Button>
         )}
 
@@ -173,13 +175,13 @@ export function SignToTextScreen() {
             onClick={stopRecording}
           >
             <Square className="size-4 fill-current" />
-            إيقاف وتحليل الإشارة
+            {t.signToText.stopAnalyze}
           </Button>
         )}
 
         {phase === "analyzing" && (
           <p className="mt-6 text-center text-sm text-muted-foreground">
-            يتعرّف الذكاء الاصطناعي على حركة اليدين...
+            {t.signToText.analyzingNote}
           </p>
         )}
 
@@ -188,10 +190,10 @@ export function SignToTextScreen() {
             <div className="rounded-3xl bg-card p-5 ring-1 ring-border">
               <div className="flex items-center gap-2 text-success">
                 <CheckCircle2 className="size-5" />
-                <span className="text-sm font-medium">تم التعرف بنجاح</span>
+                <span className="text-sm font-medium">{t.signToText.success}</span>
               </div>
-              <p className="mt-2 text-sm text-muted-foreground">النص المكتشف:</p>
-              <p className="mt-1 text-3xl font-bold text-foreground">{DETECTED_TEXT}</p>
+              <p className="mt-2 text-sm text-muted-foreground">{t.signToText.detectedLabel}</p>
+              <p className="mt-1 text-3xl font-bold text-foreground">{detectedText}</p>
 
               {/* prominent voice output */}
               <button
@@ -210,12 +212,12 @@ export function SignToTextScreen() {
                       <span className="h-4 w-1 animate-pulse rounded-full bg-current [animation-delay:120ms]" />
                       <span className="h-2.5 w-1 animate-pulse rounded-full bg-current [animation-delay:240ms]" />
                     </span>
-                    جارٍ النطق...
+                    {t.signToText.speaking}
                   </>
                 ) : (
                   <>
                     <Volume2 className="size-5" />
-                    استماع للنص صوتيًا
+                    {t.signToText.listen}
                   </>
                 )}
               </button>
@@ -233,7 +235,7 @@ export function SignToTextScreen() {
                   <Copy className="size-5" />
                 )}
                 <span className="text-xs font-medium">
-                  {copied ? "تم النسخ" : "نسخ النص"}
+                  {copied ? t.signToText.copied : t.signToText.copy}
                 </span>
               </button>
               <button
@@ -242,7 +244,7 @@ export function SignToTextScreen() {
                 className="flex flex-col items-center gap-1.5 rounded-2xl bg-card p-3.5 text-muted-foreground ring-1 ring-border transition-colors hover:text-primary"
               >
                 <RotateCcw className="size-5" />
-                <span className="text-xs font-medium">إعادة المحاولة</span>
+                <span className="text-xs font-medium">{t.signToText.retry}</span>
               </button>
             </div>
           </div>
